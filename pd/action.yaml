@@ -25,9 +25,8 @@ runs:
         # The Windows runners reject msp.puredata.info's certificate chain (UntrustedRoot)
         # and msp.ucsd.edu is plain HTTP, so integrity comes from the pinned SHA-256
         # below rather than from TLS: certificate errors are skipped, a bad file is not.
-        $version = '0.57-0'
         $sha256  = '1c128583e9bb78c42c88af72e02951d3808af6598a0a68abf0eda61e8d2bc4a3'
-        $file    = "pd-$version.msw.zip"
+        $file    = "pd-0.57-0.msw.zip"
         $mirrors = @(
           "https://msp.puredata.info/Software/$file",
           "http://msp.ucsd.edu/Software/$file"
@@ -45,7 +44,6 @@ runs:
         }
         if (-not $ok) { throw "Could not download a verified copy of $file" }
         Expand-Archive sdk.zip -DestinationPath ./ -Force
-        Rename-Item "pd-$version" sdk
       shell: pwsh
 
     - name: Install Mac
@@ -69,7 +67,7 @@ runs:
     - name: Install (Windows)
       if: runner.os == 'Windows'
       run: | 
-        cmake cmake -DPD_PATH="../pd-$version" -DDOCS=ON -DFLUID_BRANCH=${{ inputs.branch }} -DPython_ROOT_DIR=${{ env.pythonLocation }} ..
+        cmake cmake -DPD_PATH="../pd-0.57-0" -DDOCS=ON -DFLUID_BRANCH=${{ inputs.branch }} -DPython_ROOT_DIR=${{ env.pythonLocation }} ..
         pip install -r _deps/flucoma-docs-src/requirements.txt
         cmake --build . --target install --config Release
       working-directory: build
