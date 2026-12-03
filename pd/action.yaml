@@ -69,7 +69,7 @@ runs:
     - name: Install (Windows)
       if: runner.os == 'Windows'
       run: | 
-        cmake cmake -DPD_PATH="../pd-0.52-1" -DDOCS=ON -DFLUID_BRANCH=${{ inputs.branch }} -DPython_ROOT_DIR=${{ env.pythonLocation }} ..
+        cmake cmake -DPD_PATH="../pd-$version" -DDOCS=ON -DFLUID_BRANCH=${{ inputs.branch }} -DPython_ROOT_DIR=${{ env.pythonLocation }} ..
         pip install -r _deps/flucoma-docs-src/requirements.txt
         cmake --build . --target install --config Release
       working-directory: build
