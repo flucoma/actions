@@ -22,8 +22,30 @@ runs:
     - name: Get PureData Source (Windows)
       if: runner.os == 'Windows'
       run: |
-        Invoke-WebRequest -Uri https://msp.puredata.info/Software/pd-0.52-1.msw.zip -OutFile sdk.zip
+        # The Windows runners reject msp.puredata.info's certificate chain (UntrustedRoot)
+        # and msp.ucsd.edu is plain HTTP, so integrity comes from the pinned SHA-256
+        # below rather than from TLS: certificate errors are skipped, a bad file is not.
+        $version = '0.57-0'
+        $sha256  = '1c128583e9bb78c42c88af72e02951d3808af6598a0a68abf0eda61e8d2bc4a3'
+        $file    = "pd-$version.msw.zip"
+        $mirrors = @(
+          "https://msp.puredata.info/Software/$file",
+          "http://msp.ucsd.edu/Software/$file"
+        )
+        $ok = $false
+        foreach ($url in $mirrors) {
+          try {
+            Invoke-WebRequest -Uri $url -OutFile sdk.zip -SkipCertificateCheck -MaximumRetryCount 2 -RetryIntervalSec 5
+            $actual = (Get-FileHash sdk.zip -Algorithm SHA256).Hash
+            if ($actual -eq $sha256) { $ok = $true; break }
+            Write-Warning "SHA-256 mismatch for ${url}: got $actual"
+          } catch {
+            Write-Warning "Download from $url failed: $($_.Exception.Message)"
+          }
+        }
+        if (-not $ok) { throw "Could not download a verified copy of $file" }
         Expand-Archive sdk.zip -DestinationPath ./ -Force
+        Rename-Item "pd-$version" sdk
       shell: pwsh
 
     - name: Install Mac
